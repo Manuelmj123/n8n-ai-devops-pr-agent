@@ -1,0 +1,63 @@
+﻿@model PayDesk.ViewModels.ReceiptViewModel
+
+@{
+    ViewData["Title"] = "Receipt";
+}
+
+<section class="pd-receipt-shell">
+    <div class="pd-receipt-card">
+        <div class="pd-receipt-header">
+            <div>
+                <span class="pd-brand-mark">P</span>
+                <h1>PayDesk</h1>
+                <p>Mini POS Demo Receipt</p>
+            </div>
+
+            <div>
+                <strong>@Model.Receipt.ReceiptNumber</strong>
+                <small>@Model.Receipt.CreatedDate.ToString("MMM dd, yyyy h:mm tt")</small>
+            </div>
+        </div>
+
+        <div class="pd-receipt-items">
+            @foreach (var item in Model.Receipt.Items)
+            {
+                <div class="pd-receipt-item">
+                    <div>
+                        <strong>@item.Name</strong>
+                        <small>@item.Quantity × @item.UnitPrice.ToString("C")</small>
+                    </div>
+
+                    <span>@item.LineTotal.ToString("C")</span>
+                </div>
+            }
+        </div>
+
+        <div class="pd-total-card pd-receipt-total">
+            <div>
+                <span>Subtotal</span>
+                <strong>@Model.Receipt.Summary.Subtotal.ToString("C")</strong>
+            </div>
+
+            <div>
+                <span>@Model.Receipt.Summary.DiscountLabel</span>
+                <strong>-@Model.Receipt.Summary.DiscountAmount.ToString("C")</strong>
+            </div>
+
+            <div>
+                <span>Tax</span>
+                <strong>@Model.Receipt.Summary.Tax.ToString("C")</strong>
+            </div>
+
+            <div class="pd-total-row">
+                <span>Total Paid</span>
+                <strong>@Model.Receipt.Summary.Total.ToString("C")</strong>
+            </div>
+        </div>
+
+        <div class="pd-receipt-actions">
+            <a class="pd-button pd-button-primary" asp-controller="Checkout" asp-action="Index">New Sale</a>
+            <a class="pd-button pd-button-soft" asp-controller="Home" asp-action="Index">Dashboard</a>
+        </div>
+    </div>
+</section>

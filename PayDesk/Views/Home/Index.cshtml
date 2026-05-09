@@ -1,0 +1,380 @@
+﻿@model PayDesk.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<section class="pd-home-shell">
+    <aside class="pd-side-rail" aria-label="PayDesk navigation preview">
+        <a class="pd-rail-brand" asp-controller="Home" asp-action="Index">
+            <span class="pd-rail-logo">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7.5C4 5.57 5.57 4 7.5 4h9C18.43 4 20 5.57 20 7.5v9c0 1.93-1.57 3.5-3.5 3.5h-9C5.57 20 4 18.43 4 16.5v-9Z" />
+                    <path d="M8 9h8M8 12h8M8 15h4" />
+                </svg>
+            </span>
+            <span>
+                <strong>PayDesk</strong>
+                <small>Mini POS</small>
+            </span>
+        </a>
+
+        <nav class="pd-rail-nav">
+            <a class="is-active" asp-controller="Home" asp-action="Index">
+                <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 10.5 12 4l8 6.5V20H5.5A1.5 1.5 0 0 1 4 18.5v-8Z" />
+                        <path d="M9.5 20v-6h5v6" />
+                    </svg>
+                </span>
+                Dashboard
+            </a>
+
+            <a asp-controller="Checkout" asp-action="Index">
+                <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 8h14l-1.6 8.2A2 2 0 0 1 17.44 18H9.3a2 2 0 0 1-1.96-1.6L5.3 5.7A2 2 0 0 0 3.34 4H2" />
+                        <path d="M9 21h.01M18 21h.01" />
+                    </svg>
+                </span>
+                Checkout
+            </a>
+
+            <a href="#orders">
+                <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 4h10a2 2 0 0 1 2 2v14l-3-1.8-3 1.8-3-1.8L7 20V4Z" />
+                        <path d="M9.5 8h5M9.5 11.5h5M9.5 15h3" />
+                    </svg>
+                </span>
+                Receipts
+            </a>
+
+            <a href="#architecture">
+                <span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z" />
+                        <path d="M12 11.5 20 7M12 11.5 4 7M12 11.5V21" />
+                    </svg>
+                </span>
+                Architecture
+            </a>
+        </nav>
+
+        <div class="pd-rail-card">
+            <span>Demo Mode</span>
+            <strong>Session Cart</strong>
+            <p>No database required for this first Medium-ready build.</p>
+        </div>
+    </aside>
+
+    <main class="pd-home-main">
+        <section class="pd-pos-hero">
+            <div class="pd-pos-hero-copy">
+                <div class="pd-hero-topline">
+                    <span class="pd-live-dot"></span>
+                    ASP.NET Core MVC Demo
+                </div>
+
+                <h1>Modern POS checkout flow, built with clean MVC architecture.</h1>
+
+                <p>
+                    PayDesk is a polished mini point-of-sale demo with mock products, session-backed cart state,
+                    strategy-based discounts, receipt creation, and a UI designed to feel like a real tablet checkout app.
+                </p>
+
+                <div class="pd-hero-actions">
+                    <a class="pd-button pd-button-primary" asp-controller="Checkout" asp-action="Index">
+                        Launch Checkout
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg>
+                    </a>
+
+                    <a class="pd-button pd-button-soft" href="#architecture">
+                        View Architecture
+                    </a>
+                </div>
+
+                <div class="pd-proof-row">
+                    <div>
+                        <strong>@Model.TotalProducts</strong>
+                        <span>Products</span>
+                    </div>
+                    <div>
+                        <strong>@Model.ActiveCategories</strong>
+                        <span>Categories</span>
+                    </div>
+                    <div>
+                        <strong>@Model.LowStockCount</strong>
+                        <span>Low Stock</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pd-pos-preview" aria-label="PayDesk dashboard preview">
+                <div class="pd-preview-topbar">
+                    <div>
+                        <span class="pd-preview-logo">P</span>
+                        <strong>PayDesk Terminal</strong>
+                    </div>
+
+                    <div class="pd-preview-user">
+                        <span>John Doe</span>
+                        <strong>Cashier</strong>
+                    </div>
+                </div>
+
+                <div class="pd-preview-categories">
+                    <div class="is-selected">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 11h14v8H5v-8Z" />
+                            <path d="M7 11V8a5 5 0 0 1 10 0v3" />
+                        </svg>
+                        Apparel
+                    </div>
+                    <div>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 7h16v10H4V7Z" />
+                            <path d="M7 10h2M12 10h5M7 14h7" />
+                        </svg>
+                        Tech
+                    </div>
+                    <div>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 5h12v14H6V5Z" />
+                            <path d="M9 8h6M9 12h6M9 16h4" />
+                        </svg>
+                        Office
+                    </div>
+                </div>
+
+                <div class="pd-preview-grid">
+                    <div class="pd-preview-product">
+                        <div class="pd-product-visual pd-visual-blue">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M6.5 8.5 9 5h6l2.5 3.5V20h-11V8.5Z" />
+                                <path d="M9 5c.6 2 1.6 3 3 3s2.4-1 3-3" />
+                            </svg>
+                        </div>
+                        <strong>Premium Hoodie</strong>
+                        <span>$64.99</span>
+                        <button type="button">Add</button>
+                    </div>
+
+                    <div class="pd-preview-product">
+                        <div class="pd-product-visual pd-visual-green">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M7 8h10v10H7V8Z" />
+                                <path d="M9 6h6M9 18v2h6v-2" />
+                            </svg>
+                        </div>
+                        <strong>Keyboard</strong>
+                        <span>$119.00</span>
+                        <button type="button">Add</button>
+                    </div>
+
+                    <div class="pd-preview-product">
+                        <div class="pd-product-visual pd-visual-orange">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M7 5h10v14H7V5Z" />
+                                <path d="M9 9h6M9 12h6M9 15h3" />
+                            </svg>
+                        </div>
+                        <strong>Notebook Set</strong>
+                        <span>$16.25</span>
+                        <button type="button">Add</button>
+                    </div>
+                </div>
+
+                <div class="pd-preview-order">
+                    <div class="pd-preview-order-head">
+                        <strong>Order Details</strong>
+                        <span>#PD-1042</span>
+                    </div>
+
+                    <div class="pd-preview-line">
+                        <span>Subtotal</span>
+                        <strong>$184.24</strong>
+                    </div>
+                    <div class="pd-preview-line">
+                        <span>PAYDESK10</span>
+                        <strong>-$18.42</strong>
+                    </div>
+                    <div class="pd-preview-line">
+                        <span>Tax</span>
+                        <strong>$13.68</strong>
+                    </div>
+                    <div class="pd-preview-line pd-preview-total">
+                        <span>Total</span>
+                        <strong>$179.50</strong>
+                    </div>
+
+                    <a asp-controller="Checkout" asp-action="Index">Open Checkout</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="pd-metrics-strip" aria-label="PayDesk demo metrics">
+            <article class="pd-modern-metric">
+                <div class="pd-metric-icon pd-icon-blue">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 4h10a2 2 0 0 1 2 2v14l-3-1.8-3 1.8-3-1.8L7 20V4Z" />
+                        <path d="M10 9h4M10 13h4" />
+                    </svg>
+                </div>
+                <span>Today’s Orders</span>
+                <strong>@Model.TodayOrders</strong>
+                <small>Mock transactions processed</small>
+            </article>
+
+            <article class="pd-modern-metric">
+                <div class="pd-metric-icon pd-icon-green">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3v18M17 7.5A4 4 0 0 0 9.5 6c-2.2 0-4 1.1-4 3s1.8 3 4 3h5c2.2 0 4 1.1 4 3s-1.8 3-4 3c-2 0-3.7-.8-4.4-2.3" />
+                    </svg>
+                </div>
+                <span>Revenue Today</span>
+                <strong>@Model.TodayRevenue.ToString("C")</strong>
+                <small>Demo revenue snapshot</small>
+            </article>
+
+            <article class="pd-modern-metric">
+                <div class="pd-metric-icon pd-icon-purple">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 19V5" />
+                        <path d="M4 19h16" />
+                        <path d="M8 16v-5M12 16V8M16 16v-9" />
+                    </svg>
+                </div>
+                <span>Average Ticket</span>
+                <strong>@Model.AverageTicket.ToString("C")</strong>
+                <small>Healthy basket size</small>
+            </article>
+
+            <article class="pd-modern-metric">
+                <div class="pd-metric-icon pd-icon-red">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 9v4" />
+                        <path d="M12 17h.01" />
+                        <path d="M10.3 4.7 2.8 18a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.7a2 2 0 0 0-3.4 0Z" />
+                    </svg>
+                </div>
+                <span>Low Stock</span>
+                <strong>@Model.LowStockCount</strong>
+                <small>Products under threshold</small>
+            </article>
+        </section>
+
+        <section class="pd-operations-grid" id="orders">
+            <article class="pd-command-panel">
+                <div class="pd-section-heading">
+                    <span>Operations</span>
+                    <h2>Live demo workflow</h2>
+                </div>
+
+                <div class="pd-workflow-list">
+                    <div class="pd-workflow-item is-complete">
+                        <span>01</span>
+                        <div>
+                            <strong>Select Products</strong>
+                            <p>Cashier adds mock products from the catalog into the session-backed cart.</p>
+                        </div>
+                    </div>
+
+                    <div class="pd-workflow-item is-active">
+                        <span>02</span>
+                        <div>
+                            <strong>Apply Discount</strong>
+                            <p>The Strategy Pattern decides which discount rule should calculate the final price.</p>
+                        </div>
+                    </div>
+
+                    <div class="pd-workflow-item">
+                        <span>03</span>
+                        <div>
+                            <strong>Create Receipt</strong>
+                            <p>The receipt factory builds a clean transaction object for the receipt page.</p>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="pd-command-panel pd-activity-panel">
+                <div class="pd-section-heading">
+                    <span>Recent Activity</span>
+                    <h2>Latest receipts</h2>
+                </div>
+
+                <div class="pd-activity-list pd-modern-activity-list">
+                    @foreach (var order in Model.RecentOrders)
+                    {
+                        <div class="pd-activity-item">
+                            <span></span>
+                            <p>@order</p>
+                        </div>
+                    }
+                </div>
+            </article>
+        </section>
+
+        <section class="pd-architecture-showcase" id="architecture">
+            <div class="pd-section-heading">
+                <span>Engineering Design</span>
+                <h2>Clean architecture without making the demo complicated</h2>
+            </div>
+
+            <div class="pd-architecture-flow">
+                <div class="pd-flow-card">
+                    <div>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 7h16M7 7v12M17 7v12M4 19h16M9.5 11h5M9.5 15h5" />
+                        </svg>
+                    </div>
+                    <strong>Controllers</strong>
+                    <p>Receive browser requests and return the correct Razor view.</p>
+                </div>
+
+                <span class="pd-flow-connector"></span>
+
+                <div class="pd-flow-card">
+                    <div>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z" />
+                            <path d="M12 11.5 20 7M12 11.5 4 7M12 11.5V21" />
+                        </svg>
+                    </div>
+                    <strong>Services</strong>
+                    <p>Keep cart, pricing, product, and receipt logic outside the MVC controllers.</p>
+                </div>
+
+                <span class="pd-flow-connector"></span>
+
+                <div class="pd-flow-card">
+                    <div>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="M13 6l6 6-6 6" />
+                            <path d="M5 6h5M5 18h5" />
+                        </svg>
+                    </div>
+                    <strong>Strategies</strong>
+                    <p>Discount logic can grow without rewriting checkout pricing.</p>
+                </div>
+
+                <span class="pd-flow-connector"></span>
+
+                <div class="pd-flow-card">
+                    <div>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7 4h10a2 2 0 0 1 2 2v14l-3-1.8-3 1.8-3-1.8L7 20V4Z" />
+                            <path d="M10 9h4M10 13h4" />
+                        </svg>
+                    </div>
+                    <strong>Receipts</strong>
+                    <p>The factory creates a consistent receipt model after checkout completes.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>

@@ -1,0 +1,36 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PayDesk</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="pd-shell-header">
+        <a class="pd-brand" asp-controller="Home" asp-action="Index">
+            <span class="pd-brand-mark">P</span>
+            <span>
+                <strong>PayDesk</strong>
+                <small>Mini POS Demo</small>
+            </span>
+        </a>
+
+        <nav class="pd-nav">
+            <a asp-controller="Home" asp-action="Index">Dashboard</a>
+            <a asp-controller="Checkout" asp-action="Index">Checkout</a>
+        </nav>
+    </header>
+
+    <main class="pd-page">
+        @RenderBody()
+    </main>
+
+    <footer class="pd-footer">
+        <span>PayDesk demo built with ASP.NET Core MVC</span>
+        <span>Strategy Pattern · Factory Pattern · Session Cart</span>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

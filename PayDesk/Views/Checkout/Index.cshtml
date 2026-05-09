@@ -1,0 +1,368 @@
+﻿@model PayDesk.ViewModels.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<section class="pd-checkout-experience" id="checkout-workspace">
+    <div class="pd-checkout-toast-zone" aria-live="polite" aria-atomic="true">
+        <div class="pd-checkout-toast" id="pdCheckoutToast">
+            <span id="pdCheckoutToastIcon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                </svg>
+            </span>
+            <div>
+                <strong id="pdCheckoutToastTitle">Cart updated</strong>
+                <small id="pdCheckoutToastText">Your order was updated successfully.</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="pd-sale-overlay" id="pdSaleOverlay" aria-hidden="true">
+        <div class="pd-sale-loader">
+            <span></span>
+            <div>
+                <strong>Completing sale</strong>
+                <small>Creating receipt and clearing cart...</small>
+            </div>
+        </div>
+    </div>
+
+    <header class="pd-checkout-command-bar">
+        <div>
+            <span class="pd-eyebrow">
+                <span class="pd-live-dot"></span>
+                Checkout Terminal
+            </span>
+
+            <h1>Build an order, apply a discount, and complete the sale.</h1>
+            <p>Use discount code <strong>PAYDESK10</strong> to trigger the discount strategy.</p>
+        </div>
+
+        <div class="pd-terminal-total-card">
+            <span>Current Total</span>
+            <strong>@Model.Summary.Total.ToString("C")</strong>
+            <small>@Model.CartItems.Sum(item => item.Quantity) items in cart</small>
+        </div>
+    </header>
+
+    @if (TempData["CheckoutError"] is not null)
+    {
+        <div class="pd-alert">
+            @TempData["CheckoutError"]
+        </div>
+    }
+
+    <section class="pd-pos-terminal-layout">
+        <main class="pd-pos-catalog-panel">
+            <div class="pd-catalog-toolbar">
+                <div>
+                    <span class="pd-section-kicker">Catalog</span>
+                    <h2>Product Menu</h2>
+                </div>
+
+                <div class="pd-catalog-search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m21 21-4.35-4.35" />
+                        <circle cx="11" cy="11" r="7" />
+                    </svg>
+                    <span>Search ready UI</span>
+                </div>
+            </div>
+
+            <div class="pd-category-pills">
+                <span class="is-active">All</span>
+                <span>Apparel</span>
+                <span>Tech</span>
+                <span>Office</span>
+                <span>Accessories</span>
+            </div>
+
+            <div class="pd-product-grid-pro">
+                @foreach (var product in Model.Products)
+                {
+                    <article class="pd-product-card-pro">
+                        <div class="pd-product-card-top">
+                            <div class="pd-product-avatar-pro">
+                                <span>@product.Name.Substring(0, 1)</span>
+                            </div>
+
+                            <span class="pd-stock-pill">@product.Stock left</span>
+                        </div>
+
+                        <div class="pd-product-card-body">
+                            <small>@product.Category</small>
+                            <strong>@product.Name</strong>
+                            <span>@product.Price.ToString("C")</span>
+                        </div>
+
+                        <form asp-controller="Checkout" asp-action="AddToCart" method="post" class="pd-cart-motion-form" data-cart-action="add" data-cart-message="@product.Name added to cart">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@product.ProductId" />
+                            <input type="hidden" name="discountCode" value="@Model.DiscountCode" />
+                            <button class="pd-add-product-button" type="submit">
+                                <span>
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M12 5v14M5 12h14" />
+                                    </svg>
+                                </span>
+                                Add
+                            </button>
+                        </form>
+                    </article>
+                }
+            </div>
+        </main>
+
+        <aside class="pd-order-panel-pro" id="cart-panel">
+            <div class="pd-order-panel-header">
+                <div>
+                    <span class="pd-section-kicker">Current Order</span>
+                    <h2>Order Details</h2>
+                </div>
+
+                <span class="pd-order-count">@Model.CartItems.Sum(item => item.Quantity)</span>
+            </div>
+
+            @if (Model.CartItems.Count == 0)
+            {
+                <div class="pd-empty-cart-pro">
+                    <span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7 8h14l-1.6 8.2A2 2 0 0 1 17.44 18H9.3a2 2 0 0 1-1.96-1.6L5.3 5.7A2 2 0 0 0 3.34 4H2" />
+                            <path d="M9 21h.01M18 21h.01" />
+                        </svg>
+                    </span>
+                    <strong>No items yet</strong>
+                    <p>Add products from the menu to start building this sale.</p>
+                </div>
+            }
+            else
+            {
+                <div class="pd-cart-list-pro" id="pdCartList">
+                    @foreach (var item in Model.CartItems)
+                    {
+                        <div class="pd-cart-item-pro" data-cart-line="@item.ProductId">
+                            <div class="pd-cart-item-main">
+                                <div class="pd-cart-item-avatar">@item.Name.Substring(0, 1)</div>
+
+                                <div>
+                                    <strong>@item.Name</strong>
+                                    <small>@item.Category · @item.UnitPrice.ToString("C") each</small>
+                                </div>
+                            </div>
+
+                            <div class="pd-cart-item-controls">
+                                <form asp-controller="Checkout" asp-action="UpdateQuantity" method="post" class="pd-cart-motion-form" data-cart-action="update" data-cart-message="@item.Name quantity updated">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="hidden" name="discountCode" value="@Model.DiscountCode" />
+                                    <input class="pd-qty-input-pro" type="number" name="quantity" min="0" value="@item.Quantity" />
+                                    <button class="pd-update-button" type="submit">Update</button>
+                                </form>
+
+                                <form asp-controller="Checkout" asp-action="RemoveItem" method="post" class="pd-cart-motion-form" data-cart-action="remove" data-cart-message="@item.Name removed from cart">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="hidden" name="discountCode" value="@Model.DiscountCode" />
+                                    <button class="pd-remove-button-pro" type="submit">Remove</button>
+                                </form>
+                            </div>
+
+                            <div class="pd-cart-line-total">
+                                @item.LineTotal.ToString("C")
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <form class="pd-discount-form-pro" asp-controller="Checkout" asp-action="Index" method="get" data-cart-action="discount">
+                    <label>Discount Code</label>
+
+                    <div>
+                        <input type="text" name="discountCode" value="@Model.DiscountCode" placeholder="PAYDESK10" />
+                        <button type="submit">Apply</button>
+                    </div>
+                </form>
+
+                <div class="pd-totals-panel-pro">
+                    <div>
+                        <span>Subtotal</span>
+                        <strong>@Model.Summary.Subtotal.ToString("C")</strong>
+                    </div>
+
+                    <div>
+                        <span>@Model.Summary.DiscountLabel</span>
+                        <strong>-@Model.Summary.DiscountAmount.ToString("C")</strong>
+                    </div>
+
+                    <div>
+                        <span>Tax</span>
+                        <strong>@Model.Summary.Tax.ToString("C")</strong>
+                    </div>
+
+                    <div class="pd-total-grand-row">
+                        <span>Total</span>
+                        <strong>@Model.Summary.Total.ToString("C")</strong>
+                    </div>
+                </div>
+
+                <div class="pd-cart-footer-actions-pro">
+                    <form asp-controller="Checkout" asp-action="Receipt" method="post" class="pd-complete-sale-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="discountCode" value="@Model.DiscountCode" />
+                        <button class="pd-complete-sale-button" type="submit">
+                            Complete Sale
+                            <span>@Model.Summary.Total.ToString("C")</span>
+                        </button>
+                    </form>
+
+                    <form asp-controller="Checkout" asp-action="ClearCart" method="post" class="pd-cart-motion-form" data-cart-action="clear" data-cart-message="Cart cleared">
+                        @Html.AntiForgeryToken()
+                        <button class="pd-clear-cart-button" type="submit">Clear Cart</button>
+                    </form>
+                </div>
+            }
+        </aside>
+    </section>
+</section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const scrollKey = "paydesk:checkout-scroll-y";
+            const actionKey = "paydesk:checkout-action";
+            const messageKey = "paydesk:checkout-message";
+
+            const toast = document.getElementById("pdCheckoutToast");
+            const toastTitle = document.getElementById("pdCheckoutToastTitle");
+            const toastText = document.getElementById("pdCheckoutToastText");
+            const toastIcon = document.getElementById("pdCheckoutToastIcon");
+            const saleOverlay = document.getElementById("pdSaleOverlay");
+            const cartPanel = document.getElementById("cart-panel");
+            const cartList = document.getElementById("pdCartList");
+
+            const toastMessages = {
+                add: {
+                    title: "Item added",
+                    text: "The product was added to the current order.",
+                    className: "is-add"
+                },
+                remove: {
+                    title: "Item removed",
+                    text: "The product was removed from the current order.",
+                    className: "is-remove"
+                },
+                update: {
+                    title: "Quantity updated",
+                    text: "The order quantity was updated.",
+                    className: "is-update"
+                },
+                clear: {
+                    title: "Cart cleared",
+                    text: "The order was cleared.",
+                    className: "is-clear"
+                },
+                discount: {
+                    title: "Discount applied",
+                    text: "The totals were recalculated.",
+                    className: "is-update"
+                }
+            };
+
+            const restoreScrollPosition = () => {
+                const savedScroll = sessionStorage.getItem(scrollKey);
+
+                if (!savedScroll) {
+                    return;
+                }
+
+                requestAnimationFrame(() => {
+                    window.scrollTo({
+                        top: Number(savedScroll),
+                        behavior: "instant"
+                    });
+
+                    sessionStorage.removeItem(scrollKey);
+                });
+            };
+
+            const animateCartAfterReload = () => {
+                const action = sessionStorage.getItem(actionKey);
+                const message = sessionStorage.getItem(messageKey);
+
+                if (!action) {
+                    return;
+                }
+
+                const toastConfig = toastMessages[action] || toastMessages.update;
+
+                if (cartPanel) {
+                    cartPanel.classList.remove("pd-cart-panel-added", "pd-cart-panel-removed", "pd-cart-panel-updated");
+
+                    if (action === "add") {
+                        cartPanel.classList.add("pd-cart-panel-added");
+                    }
+
+                    if (action === "remove" || action === "clear") {
+                        cartPanel.classList.add("pd-cart-panel-removed");
+                    }
+
+                    if (action === "update" || action === "discount") {
+                        cartPanel.classList.add("pd-cart-panel-updated");
+                    }
+                }
+
+                if (cartList) {
+                    cartList.classList.remove("pd-cart-list-enter");
+                    void cartList.offsetWidth;
+                    cartList.classList.add("pd-cart-list-enter");
+                }
+
+                if (toast && toastTitle && toastText && toastIcon) {
+                    toast.className = `pd-checkout-toast is-visible ${toastConfig.className}`;
+                    toastTitle.textContent = toastConfig.title;
+                    toastText.textContent = message || toastConfig.text;
+
+                    window.setTimeout(() => {
+                        toast.classList.remove("is-visible");
+                    }, 2600);
+                }
+
+                sessionStorage.removeItem(actionKey);
+                sessionStorage.removeItem(messageKey);
+            };
+
+            document.querySelectorAll(".pd-cart-motion-form").forEach((form) => {
+                form.addEventListener("submit", () => {
+                    const action = form.dataset.cartAction || "update";
+                    const message = form.dataset.cartMessage || "";
+
+                    sessionStorage.setItem(scrollKey, String(window.scrollY));
+                    sessionStorage.setItem(actionKey, action);
+                    sessionStorage.setItem(messageKey, message);
+                });
+            });
+
+            document.querySelectorAll(".pd-discount-form-pro").forEach((form) => {
+                form.addEventListener("submit", () => {
+                    sessionStorage.setItem(scrollKey, String(window.scrollY));
+                    sessionStorage.setItem(actionKey, "discount");
+                    sessionStorage.setItem(messageKey, "Discount totals recalculated");
+                });
+            });
+
+            document.querySelectorAll(".pd-complete-sale-form").forEach((form) => {
+                form.addEventListener("submit", () => {
+                    if (saleOverlay) {
+                        saleOverlay.classList.add("is-visible");
+                    }
+                });
+            });
+
+            restoreScrollPosition();
+            animateCartAfterReload();
+        })();
+    </script>
+}
